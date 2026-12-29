@@ -116,6 +116,32 @@ struct Root: View {
     @EnvironmentObject var s: Store
     @StateObject var player = ListeningPlayer()
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
+
+    private var needsPictures: Bool { s.visible.contains { $0.illustration.isEmpty } }
+
+    // Kept apart from the window body: together the two grow too large for the type checker.
+    @ViewBuilder private func toolbar() -> some View {
+        HStack(spacing: 14) {
+            Text(s.book ?? s.page.rawValue).font(.system(size: 21, weight: .bold)).lineLimit(1)
+            Spacer()
+            if s.page != .listen {
+                BackgroundImport(job: player.job) { s.navigate(.listen) }
+            }
+            if s.page == .study {
+                Button { s.undo() } label: { Label("撤销", systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(.plain).foregroundStyle(Color.muted).disabled(!s.canUndo).opacity(s.canUndo ? 1 : 0.45)
+                    .keyboardShortcut("z")
+            } else if s.page == .library || s.page == .stars {
+                Tool(symbol: "square.and.arrow.up", title: "导出当前列表为 TSV") { s.exportWords() }.disabled(s.visible.isEmpty)
+                Tool(symbol: "photo.badge.plus", title: "为没有插图的单词绘制插图") { s.modal = .illustrate }.disabled(!needsPictures)
+                if let deck = s.book {
+                    Button("学习本书") { s.navigate(.study, deck) }.buttonStyle(ActionStyle(primary: false))
+                }
+            }
+            Button { s.add() } label: { Label("添加单词", systemImage: "plus") }.buttonStyle(ActionStyle())
+        }
+    }
+
     var body: some View {
         Group {
             if let failure = s.loadFailure {
@@ -125,24 +151,7 @@ struct Root: View {
                     Sidebar()
                     Divider()
                     VStack(spacing: 0) {
-                        HStack(spacing: 14) {
-                            Text(s.book ?? s.page.rawValue).font(.system(size: 21, weight: .bold)).lineLimit(1)
-                            Spacer()
-                            if s.page != .listen {
-                                BackgroundImport(job: player.job) { s.navigate(.listen) }
-                            }
-                            if s.page == .study {
-                                Button { s.undo() } label: { Label("撤销", systemImage: "arrow.uturn.backward") }
-                                    .buttonStyle(.plain).foregroundStyle(Color.muted).disabled(!s.canUndo).opacity(s.canUndo ? 1 : 0.45)
-                                    .keyboardShortcut("z")
-                            } else if s.page == .library || s.page == .stars {
-                                Tool(symbol: "square.and.arrow.up", title: "导出当前列表为 TSV") { s.exportWords() }.disabled(s.visible.isEmpty)
-                                if let deck = s.book {
-                                    Button("学习本书") { s.navigate(.study, deck) }.buttonStyle(ActionStyle(primary: false))
-                                }
-                            }
-                            Button { s.add() } label: { Label("添加单词", systemImage: "plus") }.buttonStyle(ActionStyle())
-                        }.padding(.horizontal, 32).frame(height: 77)
+                        toolbar().padding(.horizontal, 32).frame(height: 77)
                         Divider()
                         Group {
                             switch s.page {
@@ -181,6 +190,7 @@ struct Root: View {
                 case .deck(let name): DeckEditor(original: name)
                 case .settings: Preferences()
                 case .phoneSync: PhoneSyncSheet(player: player)
+                case .illustrate: IllustrateSheet(player: player)
                 }
             }.environmentObject(s).tint(.brand)
         }

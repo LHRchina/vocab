@@ -119,6 +119,95 @@ class TestPodcast(unittest.TestCase):
                 self.assertIn("接口", p.run(dict(job,endpoint=endpoint))["error"])
             send.assert_not_called()
 
+    def test_scenes(self):
+        job = dict(task="scenes", glm="glm-5.4", token="dummy", endpoint="coding",
+                   words=[dict(word="speculation", meaning="投机", pos="n", example="Pure speculation!", deck="private deck"),
+                          dict(word="hustle", meaning="副业", pos="n", example="a side hustle"), 5])
+        answer = {"scenes": [dict(word="Speculation", scene="a person\ngazing into a crystal ball", background="Lavender"),
+                             dict(word="hustle", scene="", background="purple"),
+                             dict(word="invented", scene="x", background="red"), "junk"]}
+        reply = json.dumps({"choices": [{"message": {"content": json.dumps(answer)}}]}).encode()
+        with patch("podcast.fetch", return_value=reply) as send:
+            scenes = p.run(job)["scenes"]
+        self.assertEqual([s["word"] for s in scenes], ["speculation", "hustle"])
+        self.assertEqual(scenes[0], dict(word="speculation", scene="a person gazing into a crystal ball", background="lavender"))
+        self.assertEqual((scenes[1]["scene"], scenes[1]["background"]), ("", p.BACKGROUNDS[1]))
+        self.assertEqual(send.call_args.args[0], "https://open.bigmodel.cn/api/coding/paas/v4/chat/completions")
+        sent = json.loads(send.call_args.kwargs["payload"])["messages"][1]["content"]
+        self.assertIn("speculation", sent)
+        self.assertNotIn("private deck", sent)
+        for words in ([], "x", [{}] * 201):
+            with patch("podcast.fetch") as send:
+                self.assertIn("配图", p.run(dict(job, words=words))["error"])
+                send.assert_not_called()
+        empty = json.dumps({"choices": [{"message": {"content": '{"scenes":[]}'}}]}).encode()
+        with patch("podcast.fetch", return_value=empty):
+            self.assertIn("画面描述", p.run(job)["error"])
+        with patch("podcast.fetch", return_value=empty):
+            self.assertIn("API Key", p.run(dict(job, token=""))["error"])
+
+    def test_illustrate(self):
+        picture = b"\xff\xd8\xff\xe0" + b"x" * 4096
+        job = dict(task="illustrate", word="speculation", scene="a person gazing into a foggy crystal ball",
+                   background="lavender", model="cogview-3-flash", token="dummy", endpoint="coding")
+        hosted = "https://maas-watermark-prod-new.cn-wlcb.ufileos.com/a.jpg?sign=x"
+        def api(url, limit, dest=None, payload=None, token=None):
+            if url.endswith("/images/generations"):
+                body = json.loads(payload)
+                self.assertEqual((body["model"], body["size"]), ("cogview-3-flash", "1024x1024"))
+                self.assertTrue(body["prompt"].startswith("Flat vector illustration of a person gazing into a foggy crystal ball. "))
+                self.assertIn("solid lavender background", body["prompt"])
+                self.assertIn("no text", body["prompt"])
+                self.assertEqual(token, "dummy")
+                return json.dumps({"data": [{"url": hosted}]}).encode()
+            # The key is for the API only and never follows the picture to its storage.
+            self.assertIsNone(token)
+            return picture
+        for endpoint, base in [("coding", "coding/paas"), ("standard", "paas")]:
+            with patch("podcast.fetch", side_effect=api) as send:
+                self.assertEqual(p.run(dict(job, endpoint=endpoint)), {"image": "illustration.jpg"})
+            self.assertEqual([c.args[0] for c in send.call_args_list],
+                             ["https://open.bigmodel.cn/api/" + base + "/v4/images/generations", hosted])
+            self.assertEqual(Path("illustration.jpg").read_bytes(), picture)
+        self.assertTrue(p.illustration_prompt("", "mint green").startswith("Flat vector illustration of a simple symbolic picture."))
+
+    def test_illustrate_refuses_untrusted_pictures(self):
+        job = dict(task="illustrate", scene="x", background="lavender", model="cogview-3-flash", token="dummy", endpoint="coding")
+        for url in ("http://a.cn-wlcb.ufileos.com/x.jpg", "https://127.0.0.1/x.jpg", "https://ufileos.com.evil.example/x.jpg",
+                    "https://user:pw@a.ufileos.com/x.jpg", "https://a.ufileos.com:8443/x.jpg", "file:///etc/passwd", None, ["x"],
+                    "https://a.ufileos.com:not-a-port/x.jpg"):
+            with patch("podcast.fetch", return_value=json.dumps({"data": [{"url": url}]}).encode()) as send:
+                self.assertIn("插图地址", p.run(job)["error"])
+                self.assertEqual(send.call_count, 1)
+        for model in ("glm-5.4", "", None, "cogview-9"):
+            with patch("podcast.fetch") as send:
+                self.assertIn("插图模型", p.run(dict(job, model=model))["error"])
+                send.assert_not_called()
+        with patch("podcast.fetch") as send:
+            self.assertIn("API Key", p.run(dict(job, token=""))["error"])
+            send.assert_not_called()
+        for endpoint in ("unknown", None, "https://example.org"):
+            with patch("podcast.fetch") as send:
+                self.assertIn("接口", p.run(dict(job, endpoint=endpoint))["error"])
+                send.assert_not_called()
+
+    def test_illustrate_reports_api_and_download_failures(self):
+        from io import BytesIO
+        job = dict(task="illustrate", scene="x", background="lavender", model="cogview-4", token="secret", endpoint="coding")
+        body = json.dumps({"error": {"code": "1113", "message": "secret"}}).encode()
+        with patch("podcast.fetch", side_effect=p.HTTPError("https://example.org", 429, "", {}, BytesIO(body))) as send:
+            error = p.run(job)["error"]
+            self.assertIn("Coding Plan", error)
+            self.assertNotIn("secret", error)
+            self.assertEqual(send.call_count, 1)
+        reply = json.dumps({"data": [{"url": "https://a.ufileos.com/x.jpg"}]}).encode()
+        denied = p.HTTPError("https://a.ufileos.com/x.jpg", 403, "", {}, BytesIO(b""))
+        with patch("podcast.fetch", side_effect=[reply, denied]):
+            self.assertIn("HTTP 403", p.run(job)["error"])
+        for short in (b"", b"x" * 10):
+            with patch("podcast.fetch", side_effect=[reply, short]):
+                self.assertIn("不完整", p.run(job)["error"])
+
     def test_glm_requires_thinking(self):
         reply = json.dumps({"choices":[{"message":{"content":'{"words":[]}'}}]}).encode()
         for model in ("glm-5.4", "glm-5.3", "GLM-5.3-Flash", "glm-4.7"):

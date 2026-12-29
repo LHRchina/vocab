@@ -276,6 +276,7 @@ struct Editor: View {
             data.cards.removeAll { $0.id == draft.id }
             data.history.removeAll { $0.id == draft.id }
         }) else { return }
+        IllustrationStore.delete(draft.illustration)
         if s.focus == draft.id { s.focus = nil; s.revealed = false }
         if s.selection == draft.id { s.selection = nil }
         s.modal = nil

@@ -2,12 +2,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum PodcastMode: String, Identifiable {
-    case add, analyze
+    case add, analyze, illustrate
     var id: String { rawValue }
 }
 
 struct PodcastSheet: View {
     let mode: PodcastMode
+    /// The words without a picture that 补绘插图 will draw; the sheet only shows how many.
+    let targets: [Card]
     @State private var input: PodcastOptions
     @State private var local = false
     @State private var entries: [WorkerResult.Entry] = []
@@ -45,10 +47,12 @@ struct PodcastSheet: View {
     @Environment(\.dismiss) private var dismiss
     let start: (PodcastOptions) -> Void
 
-    init(mode: PodcastMode, initial: PodcastOptions, start: @escaping (PodcastOptions) -> Void) {
+    init(mode: PodcastMode, initial: PodcastOptions, targets: [Card] = [], start: @escaping (PodcastOptions) -> Void) {
         self.mode = mode
+        self.targets = targets
         var options = initial
-        options.useGLM = mode == .analyze
+        options.useGLM = mode != .add
+        if mode == .illustrate { options.illustrate = true }
         _input = State(initialValue: options)
         self.start = start
     }
@@ -65,7 +69,16 @@ struct PodcastSheet: View {
         if lookup != nil || credential.writing || source == .unsupported || source == .shortLink { return true }
         if channel && chosen.isEmpty { return false }
         if input.useGLM && (!credential.ready || input.glm.clean.isEmpty) { return true }
+        if mode == .illustrate { return targets.isEmpty }
         return mode == .add && (local ? input.local == nil : input.source.clean.isEmpty)
+    }
+
+    private var disclosure: String {
+        if mode == .illustrate {
+            return "只为当前列表中 \(targets.count) 个没有插图的单词各绘制一张插图，已有插图不变。单词、释义和例句将发送至 open.bigmodel.cn，可能产生费用。"
+        }
+        return "通过\(input.endpoint.title)接口分段发送英文字幕至 open.bigmodel.cn，可能产生费用。音频和已有词书不会上传。自动跳过词库中已有的词条。"
+            + (input.illustrate ? " 新词会用 \(input.imageModel) 各绘制一张插图。" : "")
     }
 
     @ViewBuilder private var keyControls: some View {
@@ -125,7 +138,8 @@ struct PodcastSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label(mode == .add ? "导入播客" : "从本期字幕生成词书", systemImage: mode == .add ? "headphones" : "books.vertical")
+            Label(mode == .add ? "导入播客" : mode == .analyze ? "从本期字幕生成词书" : "为缺少插图的单词绘制插图",
+                  systemImage: mode == .add ? "headphones" : "books.vertical")
                 .font(.title2.bold())
             if mode == .add {
                 Picker("来源", selection: $local) {
@@ -185,28 +199,38 @@ struct PodcastSheet: View {
             }
             if input.useGLM {
                 HStack {
-                    Picker("最低难度", selection: $input.level) {
-                        ForEach(["B2", "C1", "C2"], id: \.self) { Text($0) }
-                    }.frame(width: 150)
-                    Text("模型")
-                    TextField("模型名称", text: $input.glm)
-                }
-                HStack {
                     Picker("接口", selection: $input.endpoint) {
                         ForEach(GLMEndpoint.allCases) { Text($0.title).tag($0) }
                     }
                     Text(input.endpoint == .coding ? "调用 Coding Plan 接口，使用套餐专用密钥。" : "调用标准 API，使用标准密钥。")
                         .font(.callout).foregroundStyle(Color.muted)
                 }
+                HStack {
+                    if mode != .illustrate {
+                        Picker("最低难度", selection: $input.level) {
+                            ForEach(["B2", "C1", "C2"], id: \.self) { Text($0) }
+                        }.frame(width: 150)
+                    }
+                    Text(mode == .illustrate ? "文字模型" : "模型")
+                    TextField("模型名称", text: $input.glm)
+                }
+                if mode != .illustrate { Toggle("为新词绘制插图", isOn: $input.illustrate) }
+                if input.illustrate {
+                    Picker("插图模型", selection: $input.imageModel) {
+                        Text("cogview-3-flash · 免费").tag("cogview-3-flash")
+                        Text("cogview-4 · 需余额").tag("cogview-4")
+                    }
+                }
                 keyControls
-                Toggle("同时翻译整期字幕（额外调用）", isOn: $input.translate)
-                Text("通过\(input.endpoint.title)接口分段发送英文字幕至 open.bigmodel.cn，可能产生费用。音频和已有词书不会上传。自动跳过词库中已有的词条。")
+                if mode != .illustrate { Toggle("同时翻译整期字幕（额外调用）", isOn: $input.translate) }
+                Text(disclosure)
                     .font(.callout).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(channel && chosen.isEmpty ? "查看单集" : (mode == .add ? "开始导入" : "生成词书")) {
+                Button(channel && chosen.isEmpty ? "查看单集"
+                       : (mode == .add ? "开始导入" : mode == .illustrate ? "开始绘制" : "生成词书")) {
                     submit()
                 }.keyboardShortcut(.defaultAction).disabled(disabled)
             }
@@ -217,5 +241,17 @@ struct PodcastSheet: View {
                 if input.useGLM { await credential.load() }
             }
             .onDisappear { lookup?.cancel() }
+    }
+}
+
+/// 补绘插图: the words without a picture are fixed when the sheet opens and the job draws exactly those.
+struct IllustrateSheet: View {
+    @EnvironmentObject private var s: Store
+    let player: ListeningPlayer
+    var body: some View {
+        let missing = s.visible.filter { $0.illustration.isEmpty }
+        return PodcastSheet(mode: .illustrate, initial: PodcastOptions(), targets: missing) { options in
+            player.job.illustrate(missing, options: options, player: player, store: s)
+        }
     }
 }

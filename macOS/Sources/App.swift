@@ -17,13 +17,14 @@ enum Page: String, CaseIterable {
 }
 
 enum Modal: Identifiable {
-    case edit(Card), deck(String?), settings, phoneSync
+    case edit(Card), deck(String?), settings, phoneSync, illustrate
     var id: String {
         switch self {
         case .edit(let c): return c.id.uuidString
         case .deck(let name): return "deck" + (name ?? "")
         case .phoneSync: return "phoneSync"
         case .settings: return "settings"
+        case .illustrate: return "illustrate"
         }
     }
 }

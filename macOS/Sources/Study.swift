@@ -5,9 +5,7 @@ struct Artwork: View {
     var size: CGFloat
     var body: some View {
         Group {
-            if !card.illustration.isEmpty,
-               let url = Bundle.main.url(forResource: card.illustration, withExtension: "svg", subdirectory: "illustrations"),
-               let image = NSImage(contentsOf: url) {
+            if let url = IllustrationStore.url(for: card.illustration), let image = IllustrationStore.image(at: url) {
                 Image(nsImage: image).resizable().scaledToFit()
             } else {
                 ZStack {

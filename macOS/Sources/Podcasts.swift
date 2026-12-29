@@ -44,6 +44,8 @@ struct PodcastOptions {
     var level = "C1"
     var endpoint = GLMEndpoint.preferred
     var glm = "glm-5.4"
+    var illustrate = true
+    var imageModel = "cogview-3-flash"
     var token = ""
     var translate = false
 }
@@ -57,14 +59,20 @@ struct WorkerResult: Decodable {
         let word, level, meaning, phonetic, pos, tip, exampleZh: String
         let index: Int
     }
+    struct Scene: Decodable {
+        let word, scene, background: String
+    }
     let key, title, series, origin, error: String?
     let duplicate: Bool?
     let words: [Word]?
     let translations: [String]?
+    let scenes: [Scene]?
+    let image: String?
 }
 
 extension CollectionData {
-    mutating func addPodcastWords(_ words: [WorkerResult.Word], episode: Episode, level: String) -> Int {
+    /// Adds the words that are new to the library and returns the cards it created.
+    mutating func addPodcastWords(_ words: [WorkerResult.Word], episode: Episode, level: String) -> [Card] {
         var known = Set(cards.map { $0.word.clean.lowercased() })
         let base = episode.title + " · " + level + "+词汇"
         var deck = cards.first(where: { $0.episodeKey == episode.key && $0.deck.hasPrefix(base) })?.deck
@@ -73,18 +81,18 @@ extension CollectionData {
             while decks.contains(name) { name = "\(base) \(n)"; n += 1 }
             deck = name
         }
-        guard let name = deck else { return 0 }
-        var count = 0
+        guard let name = deck else { return [] }
+        var added: [Card] = []
         for w in words where episode.cues.indices.contains(w.index) && known.insert(w.word.clean.lowercased()).inserted {
             let cue = episode.cues[w.index]
             let pos = w.pos.trimmingCharacters(in: CharacterSet(charactersIn: "."))
             if !decks.contains(name) { decks.append(name) }
-            cards.append(Card(deck: name, word: w.word, phonetic: w.phonetic, level: w.level,
+            added.append(Card(deck: name, word: w.word, phonetic: w.phonetic, level: w.level,
                               pos: pos, meaning: w.meaning, example: cue.text, exampleZh: w.exampleZh,
                               tip: w.tip, episodeKey: episode.key, cueIndex: w.index))
-            count += 1
         }
-        return count
+        cards += added
+        return added
     }
 }
 
@@ -96,6 +104,7 @@ extension CollectionData {
     private(set) var started = Date()
     private(set) var lastUpdate = Date()
     private(set) var outcome: ImportOutcome = .saved
+    private(set) var illustrated = 0
 
     func cancel() {
         guard busy, !cancelling else { return }
@@ -205,14 +214,18 @@ extension CollectionData {
                 if let zh = result.translations, !zh.isEmpty {
                     try player.saveTranslation(zh, for: episode)
                 }
-                var count = 0
-                if store.change({ count = $0.addPodcastWords(result.words ?? [], episode: episode, level: options.level) }) {
+                var added: [Card] = []
+                if store.change({ added = $0.addPodcastWords(result.words ?? [], episode: episode, level: options.level) }) {
                     notice = (notice ?? "") + (options.translate ? "已保存双语字幕。 " : "") +
-                        (count == 0 ? "去重后没有符合难度的新词。" : "已加入 \(count) 张新卡片，可在「我的词书」中复习。")
+                        (added.isEmpty ? "去重后没有符合难度的新词。" : "已加入 \(added.count) 张新卡片，可在「我的词书」中复习。")
                 } else {
                     outcome = .failed
                     notice = (notice ?? "") + "词书未能保存。"
+                    return
                 }
+                guard options.illustrate, !added.isEmpty else { return }
+                let drawn = try await draw(added, options, store, work)
+                notice = (notice ?? "") + " 已为 \(drawn) 个新词绘制插图。"
             } catch is CancellationError {
                 outcome = .cancelled
                 let message = current == nil && notice == nil ? "已取消导入。" : "已取消后续处理，原节目仍可使用。"
@@ -222,6 +235,77 @@ extension CollectionData {
                 notice = (notice ?? "") + "\(step?.stage.label ?? "处理")失败 · " + error.localizedDescription
             }
         }
+    }
+
+    /// Draws a picture for words that have none. Each one is saved as it arrives, so cancelling keeps the finished ones.
+    func illustrate(_ targets: [Card], options: PodcastOptions, player: ListeningPlayer, store: Store) {
+        guard !busy, !targets.isEmpty else { return }
+        player.pause()
+        started = Date()
+        cancelling = false
+        outcome = .saved
+        illustrated = 0
+        title = "\(targets.count) 个单词的插图"
+        plan = [.illustrate]
+        report(ImportUpdate(stage: .illustrate, detail: "正在准备…"))
+        notice = nil
+        task = Task {
+            defer { step = nil; cancelling = false; task = nil }
+            let fm = FileManager.default
+            let work = player.storage.appendingPathComponent(".import-" + UUID().uuidString)
+            defer { try? fm.removeItem(at: work) }
+            do {
+                try fm.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+                let drawn = try await draw(targets, options, store, work)
+                notice = "已为 \(drawn) 个单词绘制插图" + (drawn == targets.count ? "。" : "，其余 \(targets.count - drawn) 个保留字母块。")
+            } catch is CancellationError {
+                outcome = .cancelled
+                notice = "已取消，已为 \(illustrated) 个单词绘制插图。"
+            } catch {
+                outcome = .failed
+                notice = (illustrated > 0 ? "已为 \(illustrated) 个单词绘制插图。 " : "") + "插图失败 · " + error.localizedDescription
+            }
+        }
+    }
+
+    /// Shared by 生成词书 and 补绘插图: one turn for the scenes, then one picture per word, saved as each arrives.
+    private func draw(_ targets: [Card], _ options: PodcastOptions, _ store: Store, _ work: URL) async throws -> Int {
+        illustrated = 0
+        let request: [String: Any] = ["endpoint": options.endpoint.rawValue, "token": options.token.clean]
+        report(ImportUpdate(stage: .illustrate, detail: "GLM 描述画面 · \(targets.count) 个单词", title: title))
+        let scenes = try await call(request.merging(["task": "scenes", "glm": options.glm.clean,
+            "words": targets.map { ["word": $0.word, "meaning": $0.meaning, "pos": $0.pos, "example": $0.example] }
+        ]) { _, new in new }, in: work).scenes ?? []
+        var lookup: [String: WorkerResult.Scene] = [:]
+        for scene in scenes where lookup[scene.word.lowercased()] == nil { lookup[scene.word.lowercased()] = scene }
+        var failed = 0
+        for card in targets {
+            try Task.checkCancellation()
+            guard store.data.cards.contains(where: { $0.id == card.id }) else { continue }
+            report(ImportUpdate(stage: .illustrate, detail: "GLM 绘制插图 · \(card.word)",
+                                done: Double(illustrated + failed), total: Double(targets.count), unit: .images))
+            do {
+                let scene = lookup[card.word.lowercased()]
+                let result = try await call(request.merging(["task": "illustrate", "model": options.imageModel, "word": card.word,
+                    "scene": scene?.scene ?? "", "background": scene?.background ?? ""]) { _, new in new }, in: work)
+                guard let file = result.image else { throw ReadingError(message: "插图未能生成。") }
+                let name = try IllustrationStore.install(work.appendingPathComponent(file))
+                guard store.change({ data in
+                    if let i = data.cards.firstIndex(where: { $0.id == card.id }) { data.cards[i].illustration = name }
+                }) else {
+                    IllustrationStore.delete(name)
+                    throw ReadingError(message: "插图未能保存。")
+                }
+                illustrated += 1
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                failed += 1
+                // A key or model that does not work fails every word the same way; do not keep the user waiting.
+                if failed >= 3, illustrated == 0 { throw error }
+            }
+        }
+        return illustrated
     }
 
     private func prepare(_ options: PodcastOptions, _ work: URL, _ player: ListeningPlayer) async throws -> Episode {

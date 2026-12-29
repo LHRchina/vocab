@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ImportStage: String, Codable {
-    case lookup, read, download, convert, captions, save, words, translate, deck
+    case lookup, read, download, convert, captions, save, words, translate, deck, illustrate
 
     var label: String {
         switch self {
@@ -14,6 +14,7 @@ enum ImportStage: String, Codable {
         case .words: return "提词"
         case .translate: return "翻译"
         case .deck: return "词书"
+        case .illustrate: return "插图"
         }
     }
 
@@ -24,13 +25,14 @@ enum ImportStage: String, Codable {
             steps.append(.words)
             if options.translate { steps.append(.translate) }
             steps.append(.deck)
+            if options.illustrate { steps.append(.illustrate) }
         }
         return steps
     }
 }
 
 struct ImportUpdate: Decodable, Equatable {
-    enum Unit: String, Decodable { case bytes, seconds, batches }
+    enum Unit: String, Decodable { case bytes, seconds, batches, images }
     let stage: ImportStage
     let detail: String
     var done: Double?
@@ -56,13 +58,14 @@ struct ImportUpdate: Decodable, Equatable {
             switch unit {
             case .bytes: return String(format: "%.1f MB", value / 1_048_576)
             case .seconds: return Self.clock(value)
-            case .batches: return String(format: "%.0f", value)
+            case .batches, .images: return String(format: "%.0f", value)
             }
         }
         let measured = display(done)
         guard let total, total > 0 else { return (unit == .bytes ? "已下载 " : "已处理 ") + measured }
         let pair = measured + " / " + display(total)
-        return unit == .batches ? "已完成 " + pair + " 批" : pair
+        if unit == .batches { return "已完成 " + pair + " 批" }
+        return unit == .images ? "已完成 " + pair + " 张" : pair
     }
 }
 
@@ -152,7 +155,7 @@ struct BackgroundImport: View {
             Button(action: open) {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("播客 · \(step.stage.label) \(step.percent ?? "")")
+                    Text(step.stage == .illustrate ? "插图 \(step.percent ?? "")" : "播客 · \(step.stage.label) \(step.percent ?? "")")
                         .monospacedDigit().lineLimit(1)
                 }
             }.buttonStyle(.plain).foregroundStyle(Color.brand).help("查看播客处理进度")

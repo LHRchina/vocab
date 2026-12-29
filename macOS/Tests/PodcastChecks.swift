@@ -23,8 +23,11 @@ import Combine
         var cloud = PodcastOptions()
         cloud.useGLM = true
         cloud.translate = true
-        precondition(ImportStage.plan(cloud, existing: false) == [.lookup,.download,.convert,.captions,.save,.words,.translate,.deck])
+        precondition(ImportStage.plan(cloud, existing: false) == [.lookup,.download,.convert,.captions,.save,.words,.translate,.deck,.illustrate])
+        precondition(ImportStage.plan(cloud, existing: true) == [.words,.translate,.deck,.illustrate])
+        cloud.illustrate = false
         precondition(ImportStage.plan(cloud, existing: true) == [.words,.translate,.deck])
+        precondition(ImportUpdate(stage: .illustrate, detail: "图", done: 3, total: 14, unit: .images).amount == "已完成 3 / 14 张")
         var checked = player.episodes
         if CommandLine.arguments.count > 3 {
             let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3]))
@@ -79,7 +82,7 @@ import Combine
                                      pos: "phr.", tip: "", exampleZh: "", index: index)
         let first = collection.addPodcastWords([word, word], episode: item, level: "C1")
         let second = collection.addPodcastWords([word], episode: item, level: "C1")
-        precondition(first == 1 && second == 0 && collection.decks.count == 1)
+        precondition(first.count == 1 && second.isEmpty && first[0].illustration.isEmpty && collection.decks.count == 1)
         let file = root.appendingPathComponent("test-collection.json")
         try collection.write(to: file)
         let card = try JSONDecoder().decode(CollectionData.self, from: Data(contentsOf: file)).cards[0]
