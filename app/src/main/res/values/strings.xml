@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">图记单词</string>
+
+    <!-- navigation drawer -->
+    <string name="nav_decks">牌组</string>
+    <string name="nav_browser">浏览器</string>
+    <string name="nav_stats">统计</string>
+    <string name="nav_settings">设置</string>
+    <string name="nav_open_drawer">打开导航菜单</string>
+
+    <!-- deck list -->
+    <plurals name="cards_due">
+        <item quantity="other">%d 张卡片待学</item>
+    </plurals>
+    <string name="all_done">今天的卡片都学完了</string>
+    <plurals name="deck_card_count">
+        <item quantity="other">%d 张卡片</item>
+    </plurals>
+    <string name="new_deck">新建牌组</string>
+    <string name="deck_name_hint">牌组名称</string>
+    <string name="restore_bundled">导入内置词库</string>
+    <string name="seeding">正在导入词库…</string>
+    <string name="no_decks">还没有牌组。点右下角的 + 添加单词，或从菜单新建牌组。</string>
+    <plurals name="studied_today">
+        <item quantity="other">今天已学 %1$d 张，用时 %2$s</item>
+    </plurals>
+    <string name="studied_nothing_today">今天还没有学习</string>
+
+    <!-- deck menu -->
+    <string name="more_options">更多选项</string>
+    <string name="rename_deck">重命名牌组</string>
+    <string name="reset_deck_progress">重置学习进度</string>
+    <string name="reset_deck_confirm">将「%1$s」的全部卡片恢复为新卡？复习记录会保留。</string>
+    <string name="delete_deck">删除牌组</string>
+    <plurals name="delete_deck_confirm">
+        <item quantity="other">删除「%1$s」及其中 %2$d 张卡片？此操作无法撤销。</item>
+    </plurals>
+
+    <!-- common -->
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+    <string name="delete">删除</string>
+    <string name="save">保存</string>
+    <string name="back">返回</string>
+    <string name="search">搜索</string>
+
+    <!-- counts and states -->
+    <string name="count_new">新</string>
+    <string name="count_learn">学习</string>
+    <string name="count_due">到期</string>
+    <string name="state_new">新词</string>
+    <string name="state_learning">学习中</string>
+    <string name="state_review">已毕业</string>
+    <string name="state_relearning">重新学习</string>
+    <string name="state_all">全部</string>
+    <string name="state_starred">已加星</string>
+    <string name="filter_all_decks">所有牌组</string>
+
+    <!-- study -->
+    <string name="show_answer">显示答案</string>
+    <string name="rating_again">重来</string>
+    <string name="rating_hard">困难</string>
+    <string name="rating_good">良好</string>
+    <string name="rating_easy">简单</string>
+    <string name="undo">撤销上一步</string>
+    <string name="star">加星</string>
+    <string name="unstar">取消加星</string>
+    <string name="speak">朗读</string>
+    <string name="less_than_minute">1 分钟内</string>
+    <string name="n_minutes">%1$d 分钟</string>
+    <string name="n_days">%1$d 天</string>
+    <string name="n_months">%1$.1f 个月</string>
+    <string name="n_years">%1$.1f 年</string>
+    <string name="memory_tip">记忆技巧</string>
+    <string name="example">例句</string>
+    <string name="picture_hidden">插图会在显示答案后出现</string>
+    <string name="next_card_in">下一张学习卡片 %1$s 后出现</string>
+    <string name="finish_now">先到这里</string>
+    <string name="congratulations">恭喜！今天的任务完成了</string>
+    <plurals name="study_summary">
+        <item quantity="other">本次学习 %1$d 张，其中重来 %2$d 张，用时 %3$s</item>
+    </plurals>
+    <plurals name="learning_cards_later">
+        <item quantity="other">还有 %1$d 张学习卡片会在稍后到期，到时候再回来复习。</item>
+    </plurals>
+    <string name="back_to_decks">返回牌组</string>
+    <string name="nothing_to_study">这个牌组暂时没有要学的卡片</string>
+    <string name="study_nothing_hint">可以到浏览器里提前学习，或者明天再来。</string>
+
+    <!-- card browser -->
+    <string name="search_hint">搜索单词或释义</string>
+    <plurals name="card_count">
+        <item quantity="other">%d 张卡片</item>
+    </plurals>
+    <string name="no_matching_cards">没有符合条件的卡片</string>
+
+    <!-- word detail -->
+    <string name="edit_word">编辑单词</string>
+    <string name="progress">学习进度</string>
+    <string name="never_studied">尚未学习</string>
+    <string name="progress_state">状态</string>
+    <string name="progress_reps">复习次数</string>
+    <string name="progress_next">下次复习</string>
+    <string name="progress_interval">当前间隔</string>
+    <string name="progress_ease">熟练度</string>
+    <string name="progress_lapses">遗忘次数</string>
+    <string name="due_now">现在可以复习</string>
+    <string name="due_in">还剩 %1$s</string>
+    <string name="reset_card">重置进度</string>
+    <string name="reset_card_confirm">把这张卡片恢复为新卡？</string>
+    <string name="change_illustration">更换插图</string>
+    <string name="remove_illustration">移除插图</string>
+    <string name="delete_card_confirm">删除「%1$s」？此操作无法撤销。</string>
+    <string name="view_picture">查看插图</string>
+    <string name="picture_import_failed">这张图片无法读取，换一张试试</string>
+
+    <!-- add / edit word -->
+    <string name="add_word">添加单词</string>
+    <string name="field_word">单词</string>
+    <string name="field_phonetic">音标</string>
+    <string name="field_level">等级</string>
+    <string name="field_pos">词性</string>
+    <string name="field_meaning">释义</string>
+    <string name="field_tip">记忆技巧</string>
+    <string name="field_example">英文例句</string>
+    <string name="field_example_zh">例句翻译</string>
+    <string name="field_deck">牌组</string>
+    <string name="choose_picture">选择图片</string>
+    <string name="discard_changes">放弃本次修改？</string>
+    <string name="discard">放弃</string>
+
+    <!-- AI card generation -->
+    <string name="ai_section">AI 生成</string>
+    <string name="ai_intro">填写智谱的 API Key 并选择对应的接口，添加新单词时 GLM 就会自动生成卡片内容。</string>
+    <string name="ai_endpoint">接口</string>
+    <string name="ai_endpoint_standard">标准 API</string>
+    <string name="ai_endpoint_coding">Coding Plan</string>
+    <string name="ai_coding_notice">Coding Plan 的 Key 按官方条款只能在官方支持的指定工具中使用，在其他应用里使用可能影响你的账号。</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_api_key_hint">从 open.bigmodel.cn 获取，只保存在这台设备上。</string>
+    <string name="ai_text_model">文本模型</string>
+    <string name="ai_text_model_hint">官方文档显示 glm-5.4 的标准 API 尚未开放；如果提示模型不可用，可以先填 glm-5.3。</string>
+    <string name="ai_effort">思考强度</string>
+    <string name="ai_effort_low">低</string>
+    <string name="ai_effort_high">高</string>
+    <string name="ai_effort_max">最强</string>
+    <string name="ai_image">生成卡片时同时生成插图</string>
+    <string name="ai_image_model">插图模型</string>
+    <string name="ai_image_model_paid">cogview-4（付费）</string>
+    <string name="ai_image_model_free">cogview-3-flash（免费）</string>
+    <string name="ai_image_model_hint">插图走标准接口：cogview-4 按张计费，需要账号有余额；cogview-3-flash 免费。生成的图片自带平台水印。</string>
+    <string name="ai_test_connection">测试连接</string>
+    <string name="ai_test_ok">连接成功，模型 %1$s 回复用时 %2$s 秒</string>
+    <string name="ai_generate">AI 生成卡片</string>
+    <string name="ai_generate_hint">只填写空白项，不覆盖已有内容</string>
+    <string name="ai_need_key">请先在设置里填写 API Key</string>
+    <string name="ai_need_word">请先填写单词</string>
+    <string name="ai_generating_text">%1$s 正在生成音标、释义和例句…</string>
+    <string name="ai_generating_image">正在生成插图…</string>
+    <string name="ai_done">卡片内容已生成，可以修改后再保存</string>
+    <string name="ai_done_with_image">卡片内容和插图已生成，可以修改后再保存</string>
+    <string name="ai_image_failed">卡片内容已生成，但插图失败：%1$s</string>
+    <string name="ai_failed_parse">模型返回的内容无法解析，请重试</string>
+    <string name="ai_failed_truncated">模型的输出被截断，没有拿到结果，请重试</string>
+    <string name="ai_failed_network">网络连接失败，请检查网络后重试</string>
+    <string name="ai_failed_api">接口返回错误：%1$s</string>
+    <string name="go_to_settings">去设置</string>
+
+    <!-- listening -->
+    <string name="nav_listening">听力</string>
+    <string name="listening_import">导入节目</string>
+    <string name="listening_restore">恢复内置节目</string>
+    <string name="listening_empty">还没有节目。点右下角的 + 导入一段音频和它的字幕。</string>
+    <string name="listening_delete_episode">删除节目</string>
+    <string name="listening_delete_confirm">删除「%1$s」？它的字幕和播放进度会一起删除。</string>
+    <plurals name="line_count">
+        <item quantity="other">%d 句</item>
+    </plurals>
+    <string name="listening_no_subtitles">没有字幕</string>
+    <string name="listening_position">已听到 %1$s</string>
+    <string name="listening_finished">已听完</string>
+    <string name="listening_related_deck">单词出自牌组「%1$s」· 查看</string>
+
+    <!-- player -->
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_prev">上一句</string>
+    <string name="player_next">下一句</string>
+    <string name="player_loop">单句循环</string>
+    <string name="player_hide_subtitles">隐藏字幕</string>
+    <string name="player_show_subtitles">显示字幕</string>
+    <string name="player_reveal">字幕已隐藏，点这里显示这一句</string>
+    <string name="player_up_next">即将开始</string>
+    <string name="player_tap_hint">点单词查卡片</string>
+    <string name="player_ended">已播完，点播放可以从头再听</string>
+    <string name="player_jump_to_current">回到当前句</string>
+    <string name="player_error">这段音频无法播放</string>
+    <string name="player_floating_subtitles">桌面字幕</string>
+
+    <!-- background playback -->
+    <string name="playback_channel">音频播放</string>
+    <string name="playback_stop">结束播放</string>
+
+    <!-- word lookup -->
+    <string name="lookup_in_line">出自这一句</string>
+    <string name="lookup_not_found">这个词还不在任何卡片里。</string>
+    <string name="lookup_add">添加为单词</string>
+    <string name="lookup_open">查看卡片详情</string>
+    <string name="listen_in_episode">在节目中听这句话：%1$s %2$s</string>
+
+    <!-- translation -->
+    <string name="translate">中文翻译</string>
+    <string name="translating">正在翻译…</string>
+    <string name="translate_retry">翻译失败，点此重试</string>
+    <string name="translate_need_key">翻译需要先在设置里配置 AI</string>
+
+    <!-- word extraction -->
+    <string name="extract_action">提取单词</string>
+    <string name="extract_close">关闭</string>
+    <string name="extract_remove">从列表移除</string>
+    <string name="extract_hint">GLM 会通读本期字幕，找出 CEFR 等级不低于所选级别的单词和短语，并为每个词写好卡片。每次提取调用一次 AI。</string>
+    <string name="extract_start">开始提取</string>
+    <string name="extract_working">正在通读字幕，找出 %1$s 单词…</string>
+    <string name="extract_retry">重试</string>
+    <string name="extract_need_key">提取单词需要先在设置里配置 AI</string>
+    <string name="extract_none">没有找到新的 %1$s 单词</string>
+    <plurals name="extract_known">
+        <item quantity="other">另有 %1$d 个词已经在你现有的牌组里，没有列出</item>
+    </plurals>
+    <string name="extract_deck">加入的牌组</string>
+    <string name="extract_deck_new">新建「%1$s」</string>
+    <string name="extract_deck_name">%1$s · %2$s词汇</string>
+    <string name="extract_typed_hint">手动添加单词或短语</string>
+    <string name="extract_typed_add">添加</string>
+    <string name="extract_typed_exists">这个词已经在列表里或你的牌组里了</string>
+    <string name="extract_manual">手动添加</string>
+    <string name="extract_manual_pending">正在写这张卡片…</string>
+    <string name="extract_manual_failed">这张卡片没写出来</string>
+    <string name="extract_pick_all">全选</string>
+    <plurals name="extract_picked">
+        <item quantity="other">已选 %1$d 个</item>
+    </plurals>
+    <string name="extract_add">加入牌组（%1$d）</string>
+    <plurals name="extract_added">
+        <item quantity="other">已把 %1$d 个单词加入「%2$s」</item>
+    </plurals>
+    <string name="extract_open_deck">查看牌组</string>
+    <string name="extract_done">完成</string>
+    <string name="extract_images">正在生成插图 %1$d/%2$d，可以先关掉面板去学习</string>
+    <string name="extract_images_done">插图已生成</string>
+    <string name="extract_images_skip">跳过插图</string>
+
+    <!-- import -->
+    <string name="import_field_title">标题</string>
+    <string name="import_field_series">来源（选填）</string>
+    <string name="import_pick_audio">选择音频</string>
+    <string name="import_pick_subtitles">选择字幕</string>
+    <string name="import_change">更换</string>
+    <string name="import_none_chosen">未选择</string>
+    <string name="import_clear">移除</string>
+    <string name="import_subtitles_hint">支持 SRT、VTT、LRC 和带时间戳的文稿，格式自动识别。字幕可以不选。</string>
+    <plurals name="import_lines_found">
+        <item quantity="other">识别到 %d 句字幕</item>
+    </plurals>
+    <string name="import_subtitles_bad">这个文件里没有识别出带时间戳的字幕，换一个文件试试。</string>
+    <string name="import_audio_length">时长 %1$s</string>
+    <string name="import_audio_bad">这段音频无法读取，换一个文件试试。</string>
+    <string name="import_do">导入</string>
+    <string name="import_copy_failed">导入失败，请重试。</string>
+    <string name="import_no_subtitles_title">没有选择字幕</string>
+    <string name="import_no_subtitles_confirm">导入后只播放音频，不显示字幕。继续吗？</string>
+
+    <!-- statistics -->
+    <string name="today">今天</string>
+    <string name="reviewed">已复习</string>
+    <string name="again_count">重来</string>
+    <string name="retention">记住率</string>
+    <string name="time_spent">用时</string>
+    <string name="last_14_days">最近 14 天的复习量</string>
+    <string name="deck_progress_title">牌组进度</string>
+    <string name="percent">%1$d%%</string>
+
+    <!-- settings -->
+    <string name="settings_learning">学习</string>
+    <string name="daily_new_limit">每日新词上限</string>
+    <string name="daily_review_limit">每日复习上限</string>
+    <string name="settings_speech">发音</string>
+    <string name="auto_speak_word">显示问题时朗读单词</string>
+    <string name="auto_speak_example">显示答案时朗读例句</string>
+    <string name="speech_unavailable">这台设备没有可用的英文语音引擎，朗读按钮已隐藏。</string>
+    <string name="settings_illustration">插图</string>
+    <string name="picture_on_front">问题面显示插图</string>
+    <string name="picture_on_front_hint">关闭后插图只在显示答案时出现，先回忆再看图。</string>
+    <string name="settings_listening">听力</string>
+    <string name="floating_subtitles">桌面悬浮字幕</string>
+    <string name="floating_subtitles_hint">后台播放时在主屏幕和其他应用上方显示当前句字幕，可上下拖动，点击回到应用。</string>
+    <string name="floating_subtitles_need_permission">尚未开启「显示在其他应用上层」权限，点此前往授权</string>
+    <string name="settings_language">界面语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="settings_data">数据</string>
+    <string name="reset_all_progress">重置全部学习进度</string>
+    <string name="reset_all_confirm">所有卡片恢复为新卡？复习记录会保留。</string>
+    <string name="about">关于</string>
+    <string name="version">版本 %1$s</string>
+    <string name="about_body">类 Anki 的间隔重复记单词应用，每个单词配一张插图和一句例句。</string>
+</resources>

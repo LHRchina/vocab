@@ -1,0 +1,20 @@
+<resources>
+    <string name="mac_sync">Sync</string>
+    <string name="mac_title">Sync from Mac</string>
+    <string name="mac_steps">On your Mac choose Sync to phone. On the same local network, scan the QR code with your camera or paste the link. You can also choose an exported ZIP.</string>
+    <string name="mac_safe">Only accept your own materials. Sync updates Mac content and keeps phone favorites, review history and playback positions.</string>
+    <string name="mac_link">Sync link</string>
+    <string name="mac_file">Choose ZIP</string>
+    <string name="mac_receive">Receive</string>
+    <string name="mac_loading">Receiving and checking files · %1$d MB</string>
+    <string name="mac_saving">Saving on this device…</string>
+    <string name="mac_done">Synced. Added %1$d episodes and %2$d cards. Updated %3$d items.</string>
+    <string name="mac_network_error">Connection failed or link expired. Keep the Mac window open and scan a new code on the same local network.</string>
+    <string name="mac_file_error">Could not read or save the package. Check free space and export again. Existing data is unchanged.</string>
+    <string name="mac_invalid">Paste the complete sync link from your Mac.</string>
+    <string name="mac_before">Before</string>
+    <string name="mac_after">After</string>
+    <string name="mac_terms">Word list</string>
+    <string name="mac_hint">Show hint</string>
+    <string name="mac_replay">Replay line</string>
+</resources>

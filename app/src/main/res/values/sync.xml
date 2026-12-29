@@ -1,0 +1,20 @@
+<resources>
+    <string name="mac_sync">同步</string>
+    <string name="mac_title">从 Mac 同步</string>
+    <string name="mac_steps">手机与 Mac 接入同一局域网。在 Mac 点「同步到手机」，用手机相机扫码或粘贴同步链接。也可选择 ZIP 文件。</string>
+    <string name="mac_safe">仅接收自己的资料。同步会更新来自 Mac 的内容，保留手机收藏、复习进度和播放位置。</string>
+    <string name="mac_link">同步链接</string>
+    <string name="mac_file">选择同步包</string>
+    <string name="mac_receive">确认接收</string>
+    <string name="mac_loading">正在接收并核对文件 · %1$d MB</string>
+    <string name="mac_saving">正在保存到本机…</string>
+    <string name="mac_done">已同步。新增 %1$d 期节目、%2$d 张词卡，更新 %3$d 项。</string>
+    <string name="mac_network_error">连接失败或链接已过期。请保持 Mac 同步窗口打开，接入同一局域网 后重新扫码。</string>
+    <string name="mac_file_error">同步包无效或保存失败。请检查剩余空间并重新导出，已有资料已保留。</string>
+    <string name="mac_invalid">请粘贴 Mac 生成的完整同步链接。</string>
+    <string name="mac_before">听前问题</string>
+    <string name="mac_after">听后问题</string>
+    <string name="mac_terms">词频表</string>
+    <string name="mac_hint">提示与参考</string>
+    <string name="mac_replay">回听原句</string>
+</resources>

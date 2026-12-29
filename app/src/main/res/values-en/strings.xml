@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PicWords</string>
+
+    <!-- navigation drawer -->
+    <string name="nav_decks">Decks</string>
+    <string name="nav_browser">Browse</string>
+    <string name="nav_stats">Statistics</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_open_drawer">Open navigation menu</string>
+
+    <!-- deck list -->
+    <plurals name="cards_due">
+        <item quantity="one">%d card due</item>
+        <item quantity="other">%d cards due</item>
+    </plurals>
+    <string name="all_done">All done for today</string>
+    <plurals name="deck_card_count">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <string name="new_deck">New deck</string>
+    <string name="deck_name_hint">Deck name</string>
+    <string name="restore_bundled">Import bundled decks</string>
+    <string name="seeding">Importing vocabulary…</string>
+    <string name="no_decks">No decks yet. Tap + to add a word, or create a deck from the menu.</string>
+    <plurals name="studied_today">
+        <item quantity="one">Studied %1$d card in %2$s today</item>
+        <item quantity="other">Studied %1$d cards in %2$s today</item>
+    </plurals>
+    <string name="studied_nothing_today">Nothing studied yet today</string>
+
+    <!-- deck menu -->
+    <string name="more_options">More options</string>
+    <string name="rename_deck">Rename deck</string>
+    <string name="reset_deck_progress">Reset progress</string>
+    <string name="reset_deck_confirm">Reset every card in “%1$s” to new? The review history is kept.</string>
+    <string name="delete_deck">Delete deck</string>
+    <plurals name="delete_deck_confirm">
+        <item quantity="one">Delete “%1$s” and its %2$d card? This cannot be undone.</item>
+        <item quantity="other">Delete “%1$s” and its %2$d cards? This cannot be undone.</item>
+    </plurals>
+
+    <!-- common -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+
+    <!-- counts and states -->
+    <string name="count_new">New</string>
+    <string name="count_learn">Learn</string>
+    <string name="count_due">Due</string>
+    <string name="state_new">New</string>
+    <string name="state_learning">Learning</string>
+    <string name="state_review">Reviewed</string>
+    <string name="state_relearning">Relearning</string>
+    <string name="state_all">All</string>
+    <string name="state_starred">Starred</string>
+    <string name="filter_all_decks">All decks</string>
+
+    <!-- study -->
+    <string name="show_answer">Show answer</string>
+    <string name="rating_again">Again</string>
+    <string name="rating_hard">Hard</string>
+    <string name="rating_good">Good</string>
+    <string name="rating_easy">Easy</string>
+    <string name="undo">Undo last answer</string>
+    <string name="star">Star</string>
+    <string name="unstar">Remove star</string>
+    <string name="speak">Read aloud</string>
+    <string name="less_than_minute">under 1 min</string>
+    <string name="n_minutes">%1$d min</string>
+    <string name="n_days">%1$d d</string>
+    <string name="n_months">%1$.1f mo</string>
+    <string name="n_years">%1$.1f yr</string>
+    <string name="memory_tip">Memory tip</string>
+    <string name="example">Example</string>
+    <string name="picture_hidden">The picture appears with the answer</string>
+    <string name="next_card_in">Next learning card in %1$s</string>
+    <string name="finish_now">Finish for now</string>
+    <string name="congratulations">Congratulations! You are done for today</string>
+    <plurals name="study_summary">
+        <item quantity="one">Studied %1$d card (%2$d again) in %3$s</item>
+        <item quantity="other">Studied %1$d cards (%2$d again) in %3$s</item>
+    </plurals>
+    <plurals name="learning_cards_later">
+        <item quantity="one">%1$d learning card is due later today. Come back for it then.</item>
+        <item quantity="other">%1$d learning cards are due later today. Come back for them then.</item>
+    </plurals>
+    <string name="back_to_decks">Back to decks</string>
+    <string name="nothing_to_study">Nothing to study in this deck right now</string>
+    <string name="study_nothing_hint">Study ahead from the browser, or come back tomorrow.</string>
+
+    <!-- card browser -->
+    <string name="search_hint">Search words or meanings</string>
+    <plurals name="card_count">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <string name="no_matching_cards">No matching cards</string>
+
+    <!-- word detail -->
+    <string name="edit_word">Edit word</string>
+    <string name="progress">Progress</string>
+    <string name="never_studied">Not studied yet</string>
+    <string name="progress_state">State</string>
+    <string name="progress_reps">Reviews</string>
+    <string name="progress_next">Next review</string>
+    <string name="progress_interval">Interval</string>
+    <string name="progress_ease">Ease</string>
+    <string name="progress_lapses">Lapses</string>
+    <string name="due_now">Due now</string>
+    <string name="due_in">in %1$s</string>
+    <string name="reset_card">Reset progress</string>
+    <string name="reset_card_confirm">Reset this card to new?</string>
+    <string name="change_illustration">Change picture</string>
+    <string name="remove_illustration">Remove picture</string>
+    <string name="delete_card_confirm">Delete “%1$s”? This cannot be undone.</string>
+    <string name="view_picture">View picture</string>
+    <string name="picture_import_failed">That picture could not be read. Try another one.</string>
+
+    <!-- add / edit word -->
+    <string name="add_word">Add word</string>
+    <string name="field_word">Word</string>
+    <string name="field_phonetic">IPA</string>
+    <string name="field_level">Level</string>
+    <string name="field_pos">Part of speech</string>
+    <string name="field_meaning">Meaning</string>
+    <string name="field_tip">Memory tip</string>
+    <string name="field_example">Example sentence</string>
+    <string name="field_example_zh">Example translation</string>
+    <string name="field_deck">Deck</string>
+    <string name="choose_picture">Choose picture</string>
+    <string name="discard_changes">Discard your changes?</string>
+    <string name="discard">Discard</string>
+
+    <!-- AI card generation -->
+    <string name="ai_section">AI generation</string>
+    <string name="ai_intro">Add a Zhipu API key and pick the endpoint it belongs to. GLM then fills in new word cards.</string>
+    <string name="ai_endpoint">Endpoint</string>
+    <string name="ai_endpoint_standard">Standard API</string>
+    <string name="ai_endpoint_coding">Coding Plan</string>
+    <string name="ai_coding_notice">By its terms, a GLM Coding Plan key may only be used inside the officially supported tools. Using it elsewhere may affect your account.</string>
+    <string name="ai_api_key">API key</string>
+    <string name="ai_api_key_hint">Get it from open.bigmodel.cn. It is kept on this device only.</string>
+    <string name="ai_text_model">Text model</string>
+    <string name="ai_text_model_hint">According to the docs, the standard API for glm-5.4 is not open yet. If the model is rejected, try glm-5.3.</string>
+    <string name="ai_effort">Reasoning effort</string>
+    <string name="ai_effort_low">Low</string>
+    <string name="ai_effort_high">High</string>
+    <string name="ai_effort_max">Max</string>
+    <string name="ai_image">Also generate an illustration</string>
+    <string name="ai_image_model">Image model</string>
+    <string name="ai_image_model_paid">cogview-4 (paid)</string>
+    <string name="ai_image_model_free">cogview-3-flash (free)</string>
+    <string name="ai_image_model_hint">Illustrations always use the standard endpoint: cogview-4 is billed per image and needs a balance, cogview-3-flash is free. Generated pictures carry the platform\'s watermark.</string>
+    <string name="ai_test_connection">Test connection</string>
+    <string name="ai_test_ok">Connected. %1$s answered in %2$s s</string>
+    <string name="ai_generate">Generate with AI</string>
+    <string name="ai_generate_hint">Fills in blank fields only and leaves what you typed alone</string>
+    <string name="ai_need_key">Add an API key in Settings first</string>
+    <string name="ai_need_word">Enter the word first</string>
+    <string name="ai_generating_text">%1$s is writing the IPA, meaning and example…</string>
+    <string name="ai_generating_image">Generating the illustration…</string>
+    <string name="ai_done">Card generated. Edit it if you like, then save.</string>
+    <string name="ai_done_with_image">Card and illustration generated. Edit them if you like, then save.</string>
+    <string name="ai_image_failed">The card was generated, but the illustration failed: %1$s</string>
+    <string name="ai_failed_parse">The model\'s answer could not be read. Please try again.</string>
+    <string name="ai_failed_truncated">The model\'s output was cut off before it answered. Please try again.</string>
+    <string name="ai_failed_network">Network error. Check the connection and try again.</string>
+    <string name="ai_failed_api">The API returned an error: %1$s</string>
+    <string name="go_to_settings">Open settings</string>
+
+    <!-- listening -->
+    <string name="nav_listening">Listening</string>
+    <string name="listening_import">Import episode</string>
+    <string name="listening_restore">Restore bundled episodes</string>
+    <string name="listening_empty">No episodes yet. Tap + to import audio with its subtitles.</string>
+    <string name="listening_delete_episode">Delete episode</string>
+    <string name="listening_delete_confirm">Delete “%1$s”? Its subtitles and playback position go with it.</string>
+    <plurals name="line_count">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
+    <string name="listening_no_subtitles">No subtitles</string>
+    <string name="listening_position">Heard up to %1$s</string>
+    <string name="listening_finished">Finished</string>
+    <string name="listening_related_deck">Words from the deck “%1$s” · View</string>
+
+    <!-- player -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_prev">Previous line</string>
+    <string name="player_next">Next line</string>
+    <string name="player_loop">Repeat one line</string>
+    <string name="player_hide_subtitles">Hide subtitles</string>
+    <string name="player_show_subtitles">Show subtitles</string>
+    <string name="player_reveal">Subtitles are hidden. Tap to show this line</string>
+    <string name="player_up_next">Starting</string>
+    <string name="player_tap_hint">Tap a word to see its card</string>
+    <string name="player_ended">Finished. Press play to hear it again</string>
+    <string name="player_jump_to_current">Back to the current line</string>
+    <string name="player_error">This audio cannot be played</string>
+    <string name="player_floating_subtitles">Floating subtitles</string>
+
+    <!-- background playback -->
+    <string name="playback_channel">Audio playback</string>
+    <string name="playback_stop">Stop playback</string>
+
+    <!-- word lookup -->
+    <string name="lookup_in_line">From this line</string>
+    <string name="lookup_not_found">This word is not on a card yet.</string>
+    <string name="lookup_add">Add as a word</string>
+    <string name="lookup_open">Open the card</string>
+    <string name="listen_in_episode">Hear it in the episode: %1$s %2$s</string>
+
+    <!-- translation -->
+    <string name="translate">Chinese translation</string>
+    <string name="translating">Translating…</string>
+    <string name="translate_retry">Translation failed. Tap to retry</string>
+    <string name="translate_need_key">Set up AI in Settings to translate</string>
+
+    <!-- word extraction -->
+    <string name="extract_action">Extract words</string>
+    <string name="extract_close">Close</string>
+    <string name="extract_remove">Remove from the list</string>
+    <string name="extract_hint">GLM reads this episode\'s subtitles, finds the words and phrases at or above the chosen CEFR level, and writes a card for each. Each extraction is one AI request.</string>
+    <string name="extract_start">Extract</string>
+    <string name="extract_working">Reading the subtitles for %1$s words…</string>
+    <string name="extract_retry">Retry</string>
+    <string name="extract_need_key">Set up AI in Settings to extract words</string>
+    <string name="extract_none">No new %1$s words found</string>
+    <plurals name="extract_known">
+        <item quantity="one">Another %1$d word is already in your decks and is not listed</item>
+        <item quantity="other">Another %1$d words are already in your decks and are not listed</item>
+    </plurals>
+    <string name="extract_deck">Deck</string>
+    <string name="extract_deck_new">New deck “%1$s”</string>
+    <string name="extract_deck_name">%1$s · %2$s vocabulary</string>
+    <string name="extract_typed_hint">Add a word or phrase yourself</string>
+    <string name="extract_typed_add">Add</string>
+    <string name="extract_typed_exists">This word is already on the list or on one of your cards</string>
+    <string name="extract_manual">Added by you</string>
+    <string name="extract_manual_pending">Writing the card…</string>
+    <string name="extract_manual_failed">The card could not be written</string>
+    <string name="extract_pick_all">All</string>
+    <plurals name="extract_picked">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="extract_add">Add to deck (%1$d)</string>
+    <plurals name="extract_added">
+        <item quantity="one">Added %1$d word to “%2$s”</item>
+        <item quantity="other">Added %1$d words to “%2$s”</item>
+    </plurals>
+    <string name="extract_open_deck">Open deck</string>
+    <string name="extract_done">Done</string>
+    <string name="extract_images">Drawing illustrations %1$d/%2$d. You can close this and study in the meantime.</string>
+    <string name="extract_images_done">Illustrations drawn</string>
+    <string name="extract_images_skip">Skip illustrations</string>
+
+    <!-- import -->
+    <string name="import_field_title">Title</string>
+    <string name="import_field_series">Source (optional)</string>
+    <string name="import_pick_audio">Choose audio</string>
+    <string name="import_pick_subtitles">Choose subtitles</string>
+    <string name="import_change">Change</string>
+    <string name="import_none_chosen">Not chosen</string>
+    <string name="import_clear">Remove</string>
+    <string name="import_subtitles_hint">SRT, VTT, LRC and timestamped transcripts work; the format is recognised automatically. Subtitles are optional.</string>
+    <plurals name="import_lines_found">
+        <item quantity="one">%d subtitle line found</item>
+        <item quantity="other">%d subtitle lines found</item>
+    </plurals>
+    <string name="import_subtitles_bad">No timed subtitles were found in this file. Try another one.</string>
+    <string name="import_audio_length">Length %1$s</string>
+    <string name="import_audio_bad">This audio cannot be read. Try another file.</string>
+    <string name="import_do">Import</string>
+    <string name="import_copy_failed">Import failed. Please try again.</string>
+    <string name="import_no_subtitles_title">No subtitles chosen</string>
+    <string name="import_no_subtitles_confirm">The episode will play without subtitles. Continue?</string>
+
+    <!-- statistics -->
+    <string name="today">Today</string>
+    <string name="reviewed">Reviewed</string>
+    <string name="again_count">Again</string>
+    <string name="retention">Retention</string>
+    <string name="time_spent">Time</string>
+    <string name="last_14_days">Reviews in the last 14 days</string>
+    <string name="deck_progress_title">Deck progress</string>
+    <string name="percent">%1$d%%</string>
+
+    <!-- settings -->
+    <string name="settings_learning">Study</string>
+    <string name="daily_new_limit">New cards per day</string>
+    <string name="daily_review_limit">Reviews per day</string>
+    <string name="settings_speech">Pronunciation</string>
+    <string name="auto_speak_word">Read the word aloud with the question</string>
+    <string name="auto_speak_example">Read the example aloud with the answer</string>
+    <string name="speech_unavailable">No English speech engine is available on this device, so the speaker buttons are hidden.</string>
+    <string name="settings_illustration">Pictures</string>
+    <string name="picture_on_front">Show the picture with the question</string>
+    <string name="picture_on_front_hint">Turn off to see the picture only with the answer, so you recall the word first.</string>
+    <string name="settings_listening">Listening</string>
+    <string name="floating_subtitles">Floating subtitles</string>
+    <string name="floating_subtitles_hint">Show the current line over the home screen and other apps while playing in the background. Drag vertically to move; tap to return to the app.</string>
+    <string name="floating_subtitles_need_permission">Overlay permission is off. Tap here to grant it.</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="settings_data">Data</string>
+    <string name="reset_all_progress">Reset all progress</string>
+    <string name="reset_all_confirm">Reset every card to new? The review history is kept.</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="about_body">An Anki-style spaced repetition app for vocabulary, with an illustration and an example sentence for every word.</string>
+</resources>

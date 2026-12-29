@@ -1,0 +1,272 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+import podcast as p
+
+LINK = "https://podcasts.apple.com/cn/podcast/ted%E6%BC%94/id1852255002?l=en-GB&i=1000807332970"
+ROW = dict(trackId=1000807332970, collectionId=1852255002, episodeGuid="abc",
+           trackName="One", collectionName="Show", episodeUrl="https://media.example/one.mp3")
+FEED = "https://feeds.example/show.xml"
+RSS = b"""<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>
+<item><guid>other</guid><enclosure url="https://media.example/other.mp3" /></item>
+<item><guid>abc</guid><enclosure url="https://media.example/one.mp3" />
+<podcast:transcript language="zh" type="text/vtt" url="skip.vtt"/>
+<podcast:transcript language="en-US" type="text/vtt" url="one.vtt"/></item></channel></rss>"""
+
+
+class TestPodcast(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(tmp.name)
+
+    def test_links(self):
+        self.assertEqual(p.apple_ids(LINK), ("1852255002", "1000807332970", "cn"))
+        self.assertEqual(p.apple_ids("https://podcasts.apple.com/podcast/id1?i=2"), ("1", "2", "us"))
+        for link in ("file:///tmp/abc", LINK.split("&i=")[0], LINK.replace(".com/", ".com.example/")):
+            with self.assertRaises(p.Problem):
+                p.apple_ids(link)
+
+    @patch("podcast.fetch", return_value=RSS)
+    @patch("podcast.lookup", side_effect=[[], [{"feedUrl": FEED}, {"trackId": 123}, ROW]])
+    def test_catalog_fallback(self, lookup, fetch):
+        self.assertEqual(p.resolve(LINK), (ROW["episodeUrl"], "https://feeds.example/one.vtt", "One", "Show"))
+        self.assertEqual(lookup.call_count, 2)
+
+    @patch("podcast.fetch", return_value=RSS)
+    def test_no_guess(self, fetch):
+        self.assertEqual(p.rss({"episodeGuid": "missing"}, FEED), (None, None))
+
+    @patch("podcast.fetch", return_value=b"not XML")
+    @patch("podcast.lookup", return_value=[dict(ROW, feedUrl=FEED)])
+    def test_no_rss(self, lookup, fetch):
+        self.assertEqual(p.resolve(LINK)[:2], (ROW["episodeUrl"], None))
+
+    @patch("podcast.lookup", return_value=[dict(ROW, feedUrl=FEED)])
+    def test_rss_refuses_entities_in_any_encoding(self, lookup):
+        expected = (ROW["episodeUrl"], "https://feeds.example/one.vtt")
+        evil = RSS.replace(b"<rss ", b'<!DOCTYPE a [<!ENTITY x "expansion">]><rss ', 1)
+        plain = RSS.replace(b"<rss ", b"<!DOCTYPE rss><rss ", 1)
+        for raw in (evil, evil.decode("utf8").encode("utf-16")):
+            with patch("podcast.fetch", return_value=raw), self.assertRaises(ET.ParseError):
+                p.rss(ROW, FEED)
+            with patch("podcast.fetch", return_value=raw):
+                self.assertEqual(p.resolve(LINK)[1], None)
+        for raw in (plain, plain.decode("utf8").encode("utf-16")):
+            with patch("podcast.fetch", return_value=raw):
+                self.assertEqual(p.rss(ROW, FEED), expected)
+        for raw in (b"", b"   ", b"<!-- comment -->"):
+            with patch("podcast.fetch", return_value=raw), self.assertRaises(ET.ParseError):
+                p.rss(ROW, FEED)
+
+    @patch("podcast.lookup")
+    def test_duplicate_offline(self, lookup):
+        key = "apple-1000807332970"
+        self.assertTrue(p.import_audio(dict(source=LINK, existing=[key]))["duplicate"])
+        lookup.assert_not_called()
+
+    @patch("podcast.lookup", return_value=[dict(ROW, feedUrl=FEED)])
+    def test_rss_audio(self, lookup):
+        def fetch(url, limit, dest=None):
+            if url == FEED:
+                return RSS
+            if url == ROW["episodeUrl"]:
+                dest.write_bytes((Path(__file__).resolve().parents[2] / "app/src/main/assets/episodes/podcast_p01.mp3").read_bytes())
+                return
+            self.assertEqual(url, "https://feeds.example/one.vtt")
+            return b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello"
+        with patch("podcast.fetch", side_effect=fetch):
+            result = p.import_audio(dict(source=LINK, existing=[]))
+        self.assertEqual(result["origin"], "RSS")
+        self.assertTrue(Path("audio.mp3").stat().st_size > 1000)
+        self.assertTrue(Path("captions.txt").read_text().startswith("WEBVTT"))
+
+    def test_glm_requires_thinking(self):
+        reply = json.dumps({"choices":[{"message":{"content":'{"words":[]}'}}]}).encode()
+        for model in ("glm-5.4", "glm-5.3", "GLM-5.3-Flash", "glm-4.7"):
+            with patch("podcast.fetch", return_value=reply) as send:
+                self.assertEqual(p.chat(dict(glm=model, token="secret"), "test", {}), {"words":[]})
+                payload = json.loads(send.call_args.kwargs["payload"])
+                if model.lower().startswith("glm-5."):
+                    self.assertEqual(payload["thinking"]["type"], "enabled")
+                    self.assertEqual(payload["reasoning_effort"], "low")
+                else:
+                    self.assertNotIn("thinking", payload)
+                self.assertNotIn("secret", str(payload))
+
+    def test_glm_failures_are_actionable_and_private(self):
+        from io import BytesIO
+        job = dict(task="analyze", lines=["private text"],level="C1",token="secret",glm="glm-5.4")
+        for status, code, message, hint in [(400,"1210","thinking disabled secret","思考"),
+                (400,"1211","model not found secret","模型"),(401,"1001","secret","密钥"),
+                (429,"1113","secret","余额"),(429,"1302","secret","频率"),(400,None,"secret","HTTP 400")]:
+            body = json.dumps({"error":{"code":code,"message":message}}).encode()
+            with patch("podcast.fetch",side_effect=p.HTTPError("https://example.org",status,"",{},BytesIO(body))) as send:
+                error = p.run(job)["error"]
+                self.assertIn(hint,error)
+                self.assertNotIn("secret",error)
+                self.assertNotIn("private text",error)
+                self.assertEqual(send.call_count,1)
+        with patch("podcast.fetch",return_value=b'{"choices":[{"finish_reason":"length","message":{"content":""}}]}'):
+            self.assertIn("长度", p.run(job)["error"])
+
+    def test_glm(self):
+        item = dict(word="side hustle", index=0, meaning="副业", level="C1")
+        rows = [item, item, dict(item, index=3), dict(item, word="hustle", level="B2"),
+                dict(item, word="hust"), dict(item, word="invented"), {}, 5]
+        job = dict(lines=["A side hustle!"], level="C1", token="test", glm="test", translate=True)
+        with patch("podcast.chat", side_effect=[{"words": rows}, {"translations": {"0": "副业！"}}]):
+            result = p.analyze(job)
+            self.assertEqual([v["word"] for v in result["words"]], ["side hustle"])
+            self.assertEqual(result["translations"], ["副业！"])
+        with patch("podcast.chat", side_effect=[{"words": []}, {"translations": {}}]):
+            with self.assertRaises(p.Problem):
+                p.analyze(job)
+
+    @patch("podcast.lookup", return_value=[{"kind": "podcast", "trackId": 1852255002}, ROW, ROW,
+                                            dict(ROW, trackId=45, releaseDate="2026-12-12T00:00:00Z")])
+    def test_channel(self, lookup):
+        rows = p.run(dict(task="channel", source=LINK.split("&i=")[0]))["episodes"]
+        self.assertEqual([r["id"] for r in rows], ["45", "1000807332970"])
+        self.assertEqual(p.apple_ids(rows[1]["url"]), p.apple_ids(LINK))
+        self.assertEqual(p.apple_ids("https://podcasts.apple.com/podcast/id1245002988", True),
+                         ("1245002988", "", "us"))
+
+    def test_long(self):
+        groups = list(p.batches(["text"] * 900, 500, 60))
+        self.assertEqual(len(groups), 15)
+        self.assertEqual([int(i) for group in groups for i in group], list(range(900)))
+
+    def test_redirect(self):
+        req = p.Request("https://example.org", headers={"Authorization": "Bearer test"})
+        with self.assertRaises(p.Problem):
+            p.Redirect().redirect_request(req, None, 302, "", {}, "https://other.example.org")
+
+
+class ProgressTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(tmp.name)
+        p._job_title = None
+
+    def step(self):
+        self.assertFalse(Path("step.tmp").exists())
+        return json.loads(Path("step").read_text())
+
+    def test_frames_and_title(self):
+        p.status("download", "test", title="我的播客")
+        meter = p.WhisperMeter(100, "base")
+        meter.write("\r 33%|###       | 3000/9000 [00:02<00:04, 1234.56frames/s]")
+        meter.write("Warning: ignored")
+        meter.write("12/90 [")
+        step = self.step()
+        self.assertEqual((step["stage"], step["done"], step["total"], step["unit"]),
+                         ("captions", 30, 90, "seconds"))
+        self.assertEqual(step["title"], "我的播客")
+        meter.write("\r100%|##########| 9000/9000 [00:05<00:00, 1800.00frames/s]")
+        self.assertEqual(self.step()["done"], 90)
+
+    def test_download_unknown_known_and_truncated(self):
+        from io import BytesIO
+        from unittest.mock import Mock
+        for length in (None, 256, 512):
+            data = BytesIO(b"x" * 256)
+            data.headers = {"Content-Length": str(length)} if length else {}
+            with patch("podcast.build_opener", return_value=Mock(open=Mock(return_value=data))):
+                if length == 512:
+                    with self.assertRaises(p.Problem):
+                        p.fetch("https://example.org/audio", 1000, Path("file"))
+                else:
+                    p.fetch("https://example.org/audio", 1000, Path("file"))
+            snap = self.step()
+            self.assertEqual((snap["done"], snap["total"], snap["unit"]), (256, length, "bytes"))
+
+    def test_glm_counts_completed_batches(self):
+        steps = []
+        def mock_chat(job, prompt, group):
+            step = self.step()
+            steps.append((step["stage"], step["done"], step["total"]))
+            if step["stage"] == "words":
+                return {"words": []}
+            return {"translations": {key: "译文" for key in group}}
+        with patch("podcast.chat", side_effect=mock_chat):
+            p.analyze(dict(level="C1", lines=["text"]*61, token="secret", glm="test", translate=True))
+        self.assertEqual(steps, [("words", 0, 1), ("translate", 0, 2), ("translate", 1, 2)])
+        self.assertEqual(self.step()["done"], 2)
+        self.assertNotIn("secret", Path("step").read_text())
+
+
+class BiliTests(unittest.TestCase):
+    link = "https://www.bilibili.com/video/BV1LcU7zjE8L/?trackid=example&spm_id_from=home&vd_source=example"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(tmp.name)
+        p._job_title = None
+
+    def test_links(self):
+        for url in (self.link, "BV1LcU7zjE8L", self.link.replace("www.", "m.")):
+            self.assertEqual(p.bili_video(url), ("BV1LcU7zjE8L", 1))
+        self.assertEqual(p.bili_video(self.link + "&p=2"), ("BV1LcU7zjE8L", 2))
+        self.assertIsNone(p.bili_video(LINK))
+        for bad in ("&p=-1", "&p=0", "&p=1&p=2", "&p=", "&p=test"):
+            with self.assertRaises(p.Problem):
+                p.bili_video(self.link + bad)
+        for bad in (self.link.replace(".com/", ".com.evil/"), self.link.replace("www.", "abc@www."),
+                    "BV1LcU7zjE8", "https://b23.tv/test", "https://www.bilibili.com/bangumi/play/ep123",
+                    "file:///tmp/test", "https://other.example/?i=3"):
+            with self.assertRaises(p.Problem) as caught:
+                p.bili_video(bad)
+            self.assertNotIn("分享单集", str(caught.exception))
+
+    @patch("podcast.download_bili")
+    @patch("podcast.catalog")
+    def test_duplicate(self, apple, download):
+        key = "bili-BV1LcU7zjE8L-p1"
+        self.assertTrue(p.import_audio(dict(source=self.link, existing=[key]))["duplicate"])
+        apple.assert_not_called()
+        download.assert_not_called()
+
+    @patch("podcast.shutil.which", return_value=None)
+    def test_missing_tool(self, which):
+        result = p.run(dict(task="import", source=self.link, existing=[]))
+        self.assertIn("brew install yt-dlp", result["error"])
+        self.assertNotIn("Apple", result["error"])
+
+    def test_worker(self):
+        from unittest.mock import MagicMock
+        process = MagicMock()
+        process.__enter__.return_value = process
+        process.stdout = ['META BV1LcU7zjE8L_p2 "An English episode"\n', "BYTES 200 400\n"]
+        process.wait.return_value = 0
+        Path("download").write_bytes(b"audio")
+        with patch("podcast.shutil.which", return_value="/bin/yt-dlp"), \
+             patch("podcast.subprocess.Popen", return_value=process) as launch, \
+             patch("podcast.convert_audio") as convert, patch("podcast.transcribe") as whisper:
+            result = p.import_audio(dict(source=self.link + "&p=2", existing=["bili-BV1LcU7zjE8L-p1"], model="base"))
+            cmd = launch.call_args[0][0]
+            self.assertEqual(cmd[-1], "https://www.bilibili.com/video/BV1LcU7zjE8L/?p=2")
+            self.assertIn("--ignore-config", cmd)
+            self.assertIn("--check-formats", cmd)
+            self.assertEqual(cmd[cmd.index("--http-chunk-size") + 1], "2M")
+            self.assertNotIn("vd_source", str(cmd))
+            self.assertEqual(result["key"], "bili-BV1LcU7zjE8L-p2")
+            self.assertEqual(result["title"], "An English episode")
+            self.assertEqual(json.loads(Path("step").read_text())["done"], 200)
+            convert.assert_called_once_with(Path("download"))
+            whisper.assert_called_once_with("base")
+            self.assertFalse(Path("download").exists())
+
+    def test_blocked(self):
+        self.assertIn("HTTP 412", p.bili_failure("ERROR: HTTP 412"))
+        self.assertIn("检查网络", p.bili_failure("ERROR: failed to resolve"))
+        self.assertIn("512 MB", p.bili_failure("max-filesize"))

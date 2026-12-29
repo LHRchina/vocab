@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Debug builds may be pointed at a local stand-in for the AI API over plain HTTP. -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:ignore="UsesCleartextTraffic" />
+</manifest>
