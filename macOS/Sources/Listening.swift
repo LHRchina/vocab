@@ -106,6 +106,13 @@ import UniformTypeIdentifiers
         playing = false
     }
 
+    /// Stops playback and rewinds to the start, which also hides the mini player on the other pages.
+    func stop() {
+        pause()
+        loop = nil
+        seek(0)
+    }
+
     func play() {
         guard let audio, !playing else { return }
         if position >= duration { seek(0) }
@@ -252,7 +259,6 @@ struct Listening: View {
             if value == .before || value == .after { player.pause() }
         }
         .onChange(of: s.modal?.id) { _, id in if id != nil { player.pause() } }
-        .onDisappear { player.pause() }
     }
 
     private func open(_ mode: PodcastMode) {

@@ -162,6 +162,11 @@ struct Root: View {
                             case .settings: EmptyView()
                             }
                         }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // Sound keeps going when the user reads elsewhere; the strip is the way back and the way to stop it.
+                        if s.page != .listen, player.episode != nil, player.playing || player.position > 0 {
+                            Divider()
+                            MiniPlayer(player: player)
+                        }
                     }
                 }
             }
@@ -171,7 +176,6 @@ struct Root: View {
         .onReceive(timer) { time in
             if s.modal == nil { s.now = time }
         }
-        .onChange(of: s.page) { _, page in if page != .listen { player.pause() } }
         .onChange(of: s.replay?.id) { _, _ in
             guard let card = s.replay, let i = card.cueIndex else { return }
             s.replay = nil
