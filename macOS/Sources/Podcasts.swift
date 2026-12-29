@@ -24,6 +24,16 @@ enum PodcastLink {
     }
 }
 
+enum GLMEndpoint: String, CaseIterable, Identifiable {
+    case coding, standard
+    var id: String { rawValue }
+    var title: String { self == .coding ? "Coding Plan" : "标准 API" }
+    static let preferenceKey = "glm.endpoint"
+    static var preferred: Self {
+        UserDefaults.standard.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? .coding
+    }
+}
+
 struct PodcastOptions {
     var source = ""
     var local: URL?
@@ -32,6 +42,7 @@ struct PodcastOptions {
     var force = false
     var useGLM = false
     var level = "C1"
+    var endpoint = GLMEndpoint.preferred
     var glm = "glm-5.4"
     var token = ""
     var translate = false
@@ -184,9 +195,9 @@ extension CollectionData {
                     if notice == nil { notice = "导入完成 · \(episode.cues.count) 句字幕，\(player.terms.count) 个候选词。" }
                 }
                 guard options.useGLM else { return }
-                report(ImportUpdate(stage: .words, detail: "正在准备词汇分析"))
+                report(ImportUpdate(stage: .words, detail: "正在准备词汇分析 · \(options.endpoint.title)"))
                 let result = try await call(["task": "analyze", "lines": episode.cues.map(\.text),
-                                             "token": options.token.clean,
+                                             "endpoint": options.endpoint.rawValue, "token": options.token.clean,
                                              "glm": options.glm.clean,
                                              "level": options.level, "translate": options.translate], in: work)
                 try Task.checkCancellation()

@@ -86,6 +86,39 @@ class TestPodcast(unittest.TestCase):
         self.assertTrue(Path("audio.mp3").stat().st_size > 1000)
         self.assertTrue(Path("captions.txt").read_text().startswith("WEBVTT"))
 
+    def test_endpoint_for_extraction_and_translation(self):
+        for endpoint, path in [("coding", "coding/paas"), ("standard", "paas")]:
+            job = dict(task="analyze", lines=["Hello"], level="C1", token="dummy",
+                       glm="glm-5.4", endpoint=endpoint, translate=True)
+            results = [{"words": []}, {"translations": {"0": "你好"}}]
+            replies = [json.dumps({"choices": [{"message": {"content": json.dumps(r)}}]}).encode()
+                       for r in results]
+            with patch("podcast.fetch", side_effect=replies) as send:
+                self.assertEqual(p.run(job)["translations"], ["你好"])
+                self.assertEqual(send.call_count, 2)
+                for call in send.call_args_list:
+                    self.assertEqual(call.args[0], "https://open.bigmodel.cn/api/" + path + "/v4/chat/completions")
+                    self.assertEqual(call.kwargs["token"], "dummy")
+                    self.assertEqual(json.loads(call.kwargs["payload"])["model"], "glm-5.4")
+
+    def test_coding_no_fallback(self):
+        from io import BytesIO
+        job = dict(task="analyze", lines=["Hello"], level="C1", token="dummy",
+                   glm="glm-5.4", endpoint="coding", translate=True)
+        for status,code in [(401,1001),(403,1220),(429,1113),(429,1302)]:
+            body = json.dumps({"error":{"code":code,"message":"dummy"}}).encode()
+            with patch("podcast.fetch",side_effect=p.HTTPError("https://example.org",status,"",{},BytesIO(body))) as send:
+                message = p.run(job)["error"]
+                self.assertIn("Coding Plan",message)
+                self.assertNotIn("标准 API 余额不足",message)
+                self.assertNotIn("dummy",message)
+                self.assertEqual(send.call_count,1)
+                self.assertIn("/api/coding/paas/v4/", send.call_args.args[0])
+        with patch("podcast.fetch") as send:
+            for endpoint in ["unknown","https://example.org", "", None]:
+                self.assertIn("接口", p.run(dict(job,endpoint=endpoint))["error"])
+            send.assert_not_called()
+
     def test_glm_requires_thinking(self):
         reply = json.dumps({"choices":[{"message":{"content":'{"words":[]}'}}]}).encode()
         for model in ("glm-5.4", "glm-5.3", "GLM-5.3-Flash", "glm-4.7"):

@@ -241,7 +241,7 @@ struct Listening: View {
         .sheet(item: $sheet) { mode in
             PodcastSheet(mode: mode, initial: options) { input in
                 options = PodcastOptions(model: input.model, force: input.force,
-                                         level: input.level, glm: input.glm, translate: input.translate)
+                                         level: input.level, endpoint: input.endpoint, glm: input.glm, translate: input.translate)
                 section = .captions
                 player.job.start(input, current: mode == .analyze ? player.episode : nil, player: player, store: s)
             }

@@ -10,6 +10,7 @@ protocol GLMKeyStore: Sendable {
 // Keep potentially blocking login-keychain calls off the UI thread.
 actor GLMKeychain: GLMKeyStore {
     static let shared = GLMKeychain(service: "com.picwords.vocabulary.mac.glm")
+    static let coding = GLMKeychain(service: "com.picwords.vocabulary.mac.glm.coding")
     private let service: String
 
     init(service: String) { self.service = service }
@@ -42,7 +43,7 @@ actor GLMKeychain: GLMKeyStore {
         guard !token.isEmpty else { throw Failure(status: errSecParam) }
         let value = [kSecValueData as String: Data(token.utf8)]
         var item = query
-        item[kSecAttrLabel as String] = "Vocabulary · 智谱 API Key"
+        item[kSecAttrLabel as String] = service.hasSuffix(".coding") ? "Vocabulary · Coding Plan" : "Vocabulary · 智谱 API Key"
         item.merge(value) { _, new in new }
         var status = SecItemAdd(item as CFDictionary, nil)
         if status == errSecDuplicateItem {

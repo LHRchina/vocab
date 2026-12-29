@@ -91,7 +91,7 @@ struct PodcastSheet: View {
                     }
                 } else {
                     HStack {
-                        SecureField("智谱标准 API Key", text: $credential.draft)
+                        SecureField("智谱 API Key", text: $credential.draft)
                         if credential.hasSaved {
                             Button("用原密钥") { credential.edit(false) }
                         }
@@ -191,9 +191,16 @@ struct PodcastSheet: View {
                     Text("模型")
                     TextField("模型名称", text: $input.glm)
                 }
+                HStack {
+                    Picker("接口", selection: $input.endpoint) {
+                        ForEach(GLMEndpoint.allCases) { Text($0.title).tag($0) }
+                    }
+                    Text(input.endpoint == .coding ? "调用 Coding Plan 接口，使用套餐专用密钥。" : "调用标准 API，使用标准密钥。")
+                        .font(.callout).foregroundStyle(Color.muted)
+                }
                 keyControls
                 Toggle("同时翻译整期字幕（额外调用）", isOn: $input.translate)
-                Text("使用智谱标准 API，分段发送英文字幕至 open.bigmodel.cn，可能产生费用。音频和已有词书不会上传。自动跳过词库中已有的词条。")
+                Text("通过\(input.endpoint.title)接口分段发送英文字幕至 open.bigmodel.cn，可能产生费用。音频和已有词书不会上传。自动跳过词库中已有的词条。")
                     .font(.callout).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
