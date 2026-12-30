@@ -68,6 +68,7 @@ struct WorkerResult: Decodable {
     let translations: [String]?
     let scenes: [Scene]?
     let image: String?
+    let explanation: String?
 }
 
 extension CollectionData {

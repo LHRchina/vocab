@@ -9,7 +9,20 @@ import Combine
         precondition(PodcastLink("https://www.bilibili.com.example/video/BV1LcU7zjE8L") == .unsupported)
         precondition(PodcastLink("https://podcasts.apple.com/us/podcast/id123") == .appleChannel)
         precondition(PodcastLink("https://podcasts.apple.com/us/podcast/id123?i=34") == .appleEpisode)
+        let lines = try (0..<7).map { i in
+            try Cue(start: Double(i), end: Double(i + 1), speaker: "", text: String(i))
+        }
+        let first = SubtitleContext(cues: lines, index: 0)
+        let middle = SubtitleContext(cues: lines, index: 3)
+        let last = SubtitleContext(cues: lines, index: 6)
+        precondition(first.before.isEmpty && first.after == ["1", "2"])
+        precondition(middle.line == "3" && middle.before == ["1", "2"] && middle.after == ["4", "5"])
+        precondition(last.before == ["4", "5"] && last.after.isEmpty)
         await checkCredentials()
+        if CommandLine.arguments.dropFirst().first == "--offline-only" {
+            print("Podcast links, subtitle context and credentials OK")
+            return
+        }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let store = Store(preview: true)

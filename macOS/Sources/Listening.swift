@@ -177,6 +177,7 @@ struct Listening: View {
     @State private var showZh = true
     private var subtitles = SubtitleStyle()
     @State private var sheet: PodcastMode?
+    @State private var explanation: SubtitleContext?
     @State private var options = PodcastOptions()
 
     private func clock(_ seconds: TimeInterval) -> String {
@@ -246,6 +247,7 @@ struct Listening: View {
                                        description: Text("从本地导入一段音频和对应的 SRT 或 VTT 字幕。"))
             }
         }.padding(.horizontal, 28).padding(.vertical, 20)
+        .sheet(item: $explanation) { SubtitleExplanation(context: $0) }
         .sheet(item: $sheet) { mode in
             PodcastSheet(mode: mode, initial: options) { input in
                 options = PodcastOptions(model: input.model, force: input.force,
@@ -412,6 +414,11 @@ struct Listening: View {
                 }.padding(.vertical, 7).contentShape(Rectangle())
             }.buttonStyle(.plain).foregroundStyle(tint)
                 .disabled(cue.start >= player.duration).help("从这句开始播放")
+            Tool(symbol: "text.bubble", title: "结合上下文解释单词、短语或整句") {
+                guard let episode = player.episode, episode.cues.indices.contains(index) else { return }
+                player.pause()
+                explanation = SubtitleContext(cues: episode.cues, index: index)
+            }
             Tool(symbol: "plus.circle", title: "以这句为例句添加单词") {
                 player.pause()
                 s.modal = .edit(Card(deck: "我的单词", example: cue.text,

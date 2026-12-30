@@ -2,7 +2,7 @@
 # Run after build.sh. Only local audio and installed Whisper weights are used.
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 -B -m unittest discover -s Tests -p 'test_podcast.py'
+python3 -B -m unittest discover -s Tests -p 'test_*.py'
 app=build/PodcastChecks.app
 mkdir -p "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/"
