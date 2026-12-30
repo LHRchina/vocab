@@ -175,6 +175,7 @@ struct Listening: View {
     private enum Section: Hashable { case before, captions, words, after }
     @State private var section: Section = .captions
     @State private var showZh = true
+    private var subtitles = SubtitleStyle()
     @State private var sheet: PodcastMode?
     @State private var options = PodcastOptions()
 
@@ -367,6 +368,7 @@ struct Listening: View {
             HStack {
                 Text("字幕 · \(episode.cues.count) 句").font(.headline)
                 Spacer()
+                SubtitleStyleButton().padding(.trailing, 8)
                 Toggle("自动跟随", isOn: $player.follows).toggleStyle(.switch).controlSize(.small)
             }
             ScrollViewReader { proxy in
@@ -377,6 +379,9 @@ struct Listening: View {
                         }
                     }.padding(8)
                 }.background(Color.paper, in: RoundedRectangle(cornerRadius: 14))
+                    .onChange(of: [subtitles.currentSize, subtitles.otherSize]) { _, _ in
+                        if player.follows, let current { proxy.scrollTo(current, anchor: .center) }
+                    }
                     .onChange(of: player.follows ? current : nil, initial: true) { _, index in
                         if let index { proxy.scrollTo(index, anchor: .center) }
                     }
@@ -385,24 +390,27 @@ struct Listening: View {
     }
 
     private func line(_ cue: Cue, index: Int, active: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        let size = subtitles.size(active: active)
+        let tint = subtitles.tint(active: active)
+        return HStack(alignment: .top, spacing: 10) {
             Button { player.jump(to: index) } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(clock(cue.start)).font(.caption.monospacedDigit())
-                        .foregroundStyle(active ? Color.brand : .muted)
+                        .foregroundStyle(active ? tint : .muted)
                     if !cue.speaker.isEmpty {
                         Text(cue.speaker).font(.caption.bold()).foregroundStyle(Color.brand)
                     }
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(cue.text).font(.system(size: 15)).lineSpacing(4)
+                        Text(cue.text).font(.system(size: size)).lineSpacing(4)
                         if showZh && player.translations.indices.contains(index) {
-                            Text(player.translations[index]).foregroundStyle(Color.muted)
+                            Text(player.translations[index]).font(.system(size: max(12, size - 2)))
+                                .foregroundStyle(tint.opacity(0.84))
                         }
                     }
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }.padding(.vertical, 7).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(active ? Color.brand : .ink)
+            }.buttonStyle(.plain).foregroundStyle(tint)
                 .disabled(cue.start >= player.duration).help("从这句开始播放")
             Tool(symbol: "plus.circle", title: "以这句为例句添加单词") {
                 player.pause()
@@ -410,6 +418,6 @@ struct Listening: View {
                                      episodeKey: player.episode?.key, cueIndex: index))
             }
         }.padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Color.brand.opacity(active ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10))
+            .background(tint.opacity(active ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10))
     }
 }

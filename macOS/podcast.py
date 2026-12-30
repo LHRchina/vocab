@@ -107,7 +107,7 @@ class Redirect(HTTPRedirectHandler):
 
 
 def fetch(url, limit, dest=None, payload=None, token=None):
-    request = Request(https(url), data=payload, headers={"User-Agent": "Vocabulary/1.3.4 (macOS)"})
+    request = Request(https(url), data=payload, headers={"User-Agent": "Vocabulary/1.3.5 (macOS)"})
     if token:
         request.add_header("Authorization", "Bearer " + token)
         request.add_header("Content-Type", "application/json")

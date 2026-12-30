@@ -6,6 +6,11 @@ import AVFoundation
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         app.finishLaunching()
+        // Only write display preferences in the isolated smoke-test bundle.
+        precondition(Bundle.main.bundleIdentifier == "com.picwords.vocabulary.mac.smoke")
+        let style = SubtitleStyle()
+        style.reset()
+        defer { style.reset() }
         let resources = Bundle.main.resourceURL!
         let s = Store(preview: true)
         precondition(s.loadFailure == nil && s.data.cards.count >= 67)
@@ -26,8 +31,25 @@ import AVFoundation
         let view = NSHostingView(rootView: Root().environmentObject(s).frame(width: 1120, height: 780))
         window.contentView = view
         window.setContentSize(NSSize(width: 1120, height: 780))
-        let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-        for (name, page) in [("study", Page.study), ("answer", .study), ("library", .library), ("stats", .stats), ("listen", .listen)] {
+        // A launch from Finder has no explicit output directory.
+        let out = CommandLine.arguments.dropFirst().first.map { URL(fileURLWithPath: $0, isDirectory: true) }
+            ?? Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("smoke", isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        for (name, page) in [("study", Page.study), ("answer", .study), ("library", .library), ("stats", .stats), ("listen", .listen), ("listen-large", .listen), ("listen-reset", .listen)] {
+            if name == "listen-large" {
+                style.currentSize = 36
+                style.currentColor = .teal
+                style.otherSize = 18
+                style.otherColor = .blue
+                let saved = SubtitleStyle()
+                precondition(saved.size(active: true) == 36 && saved.size(active: false) == 18)
+                precondition(saved.currentColor == .teal && saved.otherColor == .blue)
+            } else if name == "listen-reset" {
+                style.reset()
+                let saved = SubtitleStyle()
+                precondition(saved.currentSize == 15 && saved.otherSize == 15)
+                precondition(saved.currentColor == .violet && saved.otherColor == .ink)
+            }
             s.navigate(page)
             s.revealed = name == "answer"
             view.layoutSubtreeIfNeeded()
